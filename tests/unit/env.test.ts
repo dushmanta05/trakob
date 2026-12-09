@@ -74,4 +74,21 @@ describe('getEnv', () => {
 
 		expect(() => getEnv()).not.toThrow();
 	});
+
+	it('treats empty optional values as unset', () => {
+		process.env.BETTER_AUTH_SECRET = '';
+		process.env.BETTER_AUTH_URL = '';
+		process.env.OWNER_EMAIL = '';
+		process.env.GITHUB_CLIENT_ID = '';
+		process.env.EMAIL_FROM = '';
+		resetEnvForTests();
+
+		const env = getEnv();
+
+		expect(env.BETTER_AUTH_SECRET).toBeUndefined();
+		expect(env.BETTER_AUTH_URL).toBeUndefined();
+		expect(env.OWNER_EMAIL).toBeUndefined();
+		expect(env.GITHUB_CLIENT_ID).toBeUndefined();
+		expect(env.EMAIL_FROM).toBeUndefined();
+	});
 });

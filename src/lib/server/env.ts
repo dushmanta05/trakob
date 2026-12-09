@@ -4,8 +4,11 @@ const booleanString = z
 	.enum(['true', 'false', '1', '0'])
 	.transform((value) => value === 'true' || value === '1');
 
-const optionalString = z.string().min(1).optional();
-const optionalUrl = z.url().optional();
+const emptyToUndefined = (value: unknown) => (value === '' ? undefined : value);
+
+const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
+const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
+const optionalEmail = z.preprocess(emptyToUndefined, z.email().optional());
 
 export const envSchema = z
 	.object({
@@ -31,10 +34,11 @@ export const envSchema = z
 		BETTER_AUTH_URL: optionalUrl,
 		GITHUB_CLIENT_ID: optionalString,
 		GITHUB_CLIENT_SECRET: optionalString,
-		OWNER_EMAIL: z.email().optional(),
+		OWNER_EMAIL: optionalEmail,
 
 		AI_API_KEY: optionalString,
 		AI_MODEL: optionalString,
+		EMBEDDING_PROVIDER: z.enum(['openai', 'none']).default('openai'),
 		EMBEDDING_API_KEY: optionalString,
 		EMBEDDING_MODEL: optionalString,
 		EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
@@ -49,7 +53,7 @@ export const envSchema = z
 		SMTP_SECURE: booleanString.default(true),
 		SMTP_USER: optionalString,
 		SMTP_PASS: optionalString,
-		EMAIL_FROM: z.email().optional(),
+		EMAIL_FROM: optionalEmail,
 		SENT_FOLDER: z.string().min(1).default('Sent'),
 		DAILY_SEND_CAP: z.coerce.number().int().positive().default(10),
 
