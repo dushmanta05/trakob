@@ -1,0 +1,23 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"allowJs": true,
+		"checkJs": false,
+		"types": ["node", "$app/types"]
+	},
+	"include": [
+		"src",
+		"worker",
+		"services",
+		"scripts",
+		"tests",
+		"eslint.config.js",
+		"prettier.config.js",
+		"drizzle.config.ts",
+		"vite.config.ts",
+		"vitest.integration.config.ts",
+		"playwright.config.ts"
+	],
+	"exclude": ["node_modules", "build", ".svelte-kit"]
+}
