@@ -1,0 +1,23 @@
+FROM node:24-bookworm-slim
+
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends \
+		age \
+		ca-certificates \
+		postgresql-client \
+		rclone \
+		tzdata \
+	&& rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g pnpm@10.23.0
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+ENV NODE_ENV=production
+
+CMD ["pnpm", "worker"]

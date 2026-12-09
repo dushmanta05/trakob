@@ -1,0 +1,47 @@
+FROM node:24-bookworm-slim AS build
+
+ARG TECTONIC_VERSION=0.17.0
+
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates curl fontconfig \
+	&& rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL \
+		"https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/tectonic-${TECTONIC_VERSION}-x86_64-unknown-linux-musl.tar.gz" \
+		-o /tmp/tectonic.tar.gz \
+	&& tar -xzf /tmp/tectonic.tar.gz -C /usr/local/bin \
+	&& rm /tmp/tectonic.tar.gz
+
+RUN useradd --system --create-home --uid 10001 tectonic
+
+COPY services/latex/prewarm.tex /home/tectonic/prewarm.tex
+
+RUN chown tectonic:tectonic /home/tectonic/prewarm.tex \
+	&& su -s /bin/sh tectonic -c "cd /home/tectonic && tectonic prewarm.tex" \
+	&& rm -f /home/tectonic/prewarm.tex /home/tectonic/prewarm.pdf /home/tectonic/prewarm.log
+
+FROM node:24-bookworm-slim AS runtime
+
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates fontconfig poppler-utils \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd --system --create-home --uid 10001 tectonic
+
+COPY --from=build /usr/local/bin/tectonic /usr/local/bin/tectonic
+COPY --from=build /home/tectonic/.cache /home/tectonic/.cache
+COPY services/latex/src /app/src
+
+RUN chown -R tectonic:tectonic /home/tectonic /app
+
+WORKDIR /app
+
+ENV HOME=/home/tectonic
+ENV TECTONIC_UNTRUSTED_MODE=1
+ENV LATEX_PORT=8080
+ENV HOST=0.0.0.0
+
+USER 10001
+
+EXPOSE 8080
+
+CMD ["node", "--experimental-strip-types", "src/server.ts"]

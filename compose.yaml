@@ -1,0 +1,111 @@
+name: trakob
+
+services:
+  migrate:
+    image: trakob-worker:local
+    build:
+      context: .
+      dockerfile: Containerfile.worker
+    command: ['pnpm', 'db:migrate']
+    env_file:
+      - .env
+    restart: 'no'
+
+  web:
+    image: trakob-web:local
+    build:
+      context: .
+      dockerfile: Containerfile
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      - '${PORT:-3000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      latex:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - default
+      - internal
+
+  worker:
+    image: trakob-worker:local
+    build:
+      context: .
+      dockerfile: Containerfile.worker
+    command: ['pnpm', 'worker']
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      WORKER_HEALTH_PORT: 3001
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      latex:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - default
+      - internal
+
+  latex:
+    image: trakob-latex:local
+    build:
+      context: .
+      dockerfile: services/latex/Containerfile
+    environment:
+      LATEX_PORT: 8080
+      TECTONIC_UNTRUSTED_MODE: '1'
+    expose:
+      - '8080'
+    networks:
+      - internal
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+      - /home/tectonic/.cache/fontconfig:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
+    cpus: '1.0'
+    restart: unless-stopped
+
+networks:
+  default:
+  internal:
+    internal: true
