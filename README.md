@@ -1,54 +1,82 @@
-# sv
+# Trakob
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Single-user, self-hosted job tracker and AI resume tailor. SvelteKit 3 server routes are the API; a BullMQ worker handles scheduled and long-running work; a sandboxed Tectonic service compiles LaTeX resumes.
 
-## Creating a project
+`PLAN.md` is the specification. `AGENTS.md` records how changes are made. `PROGRESS.md` records the current phase.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Requirements
 
-```sh
-# create a new project
-npx sv create my-app
+- Node.js 22.17+ (24 LTS recommended)
+- pnpm 10+
+- Postgres 17
+- Redis 7
+- Podman 5+ and `podman-compose` for local services, image builds, and deployment
+
+## Local setup
+
+```bash
+cp .env.example .env
+pnpm install
+pnpm db:migrate
+pnpm dev
 ```
 
-To recreate this project with the same configuration:
+The app is at `http://localhost:3000`. Health is at `http://localhost:3000/api/health`.
 
-```sh
-# recreate this project
-npx sv@1.8.0 create --template minimal --types ts --no-install /tmp/trakob-scaffold
+The worker health endpoint runs separately:
+
+```bash
+pnpm worker
+curl http://localhost:3001/health
 ```
 
-## Adding features
+The LaTeX service runs locally with:
 
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
+```bash
+pnpm latex
+curl http://localhost:8080/health
 ```
 
-For example, to add Tailwind CSS:
+## Test services
 
-```sh
-npx sv add tailwindcss
+Local tests expect Postgres on `127.0.0.1:55432` and Redis on `127.0.0.1:56379`. Start them with `podman-compose`:
+
+```bash
+podman-compose -f compose.test.yaml up -d
 ```
 
-## Developing
+If `podman-compose` is not installed, use the direct `podman run` commands below or install it with `pipx install podman-compose`.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+With Podman:
 
-```sh
-npm run dev
+```bash
+podman run -d --name trakob-test-db \
+  -e POSTGRES_USER=trakob \
+  -e POSTGRES_PASSWORD=trakob \
+  -e POSTGRES_DB=trakob_test \
+  -p 55432:5432 docker.io/library/postgres:17-alpine
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+podman run -d --name trakob-test-redis \
+  -p 56379:6379 docker.io/library/redis:7-alpine
 ```
 
-## Building
+## Verification
 
-To create a production version of your app:
-
-```sh
-npm run build
+```bash
+pnpm check
+pnpm lint
+pnpm test:all
+pnpm build
 ```
 
-You can preview the production build with `npm run preview`.
+## Deployment
+
+Copy `.env.example` to `.env`, fill the secrets, create the `trakob` database and `trakob_app` role on the host Postgres, create the Redis ACL user, then:
+
+```bash
+podman-compose -f compose.yaml up -d --build
+```
+
+Use `podman-compose` rather than the `podman compose` wrapper on hosts where the Docker Compose provider sets `oom_score_adj`; that provider can break container health checks under rootless Podman.
+
+Only the web service should be reachable through the reverse proxy. Postgres, Redis, and the LaTeX service stay off the public interface.

@@ -1,0 +1,34 @@
+# Progress
+
+## Status
+
+| Phase                              | Status      | Notes                                                                                     |
+| ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
+| 0 Foundation                       | Complete    | SvelteKit 3, env/db/redis/health, worker, latex health, Podman images, compose, CI, tests |
+| 1 Auth + shell                     | Not started | Better Auth, GitHub OAuth, owner allowlist, route guard                                   |
+| 2 Profile / Work Log               | Not started | Profile, skills, employments, work entries, seed data                                     |
+| 3 LaTeX loop                       | Not started | Renderer, compile service, editor, preview, versions                                      |
+| 4 Job tracker                      | Not started | Kanban, job detail, events, reminders, extension endpoint                                 |
+| 5 AI tailoring                     | Not started | JD parse, scoring, selection, rewrite validation, diff                                    |
+| 6 Daily suggestions                | Not started | Sources, dedupe, ranking, scheduler, dashboard                                            |
+| 7 Contacts / email / cover letters | Not started | CRM, provider, composer, caps, cover letters                                              |
+| 8 Email sync / interview prep      | Not started | Mailbox polling, classification, STAR stories                                             |
+| 9 Analytics / backups              | Not started | Views, charts, encrypted backup, restore test                                             |
+
+## Phase 0 evidence
+
+- Repo reset: legacy Fastify/Mongoose backend and Astro frontend removed.
+- Reference resume kept at `docs/reference/current-resume.pdf`.
+- SvelteKit 3.5 + Svelte 5.60 + Vite 8 + TypeScript 6 + Tailwind 4 scaffolded.
+- `pnpm check`, `pnpm lint`, `pnpm test:unit`, `pnpm test:integration`, and `pnpm build` pass.
+- Postgres and Redis integration tests pass against disposable Podman services.
+- Web `/api/health`, worker `/health`, and LaTeX `/health` return 200.
+- Web, worker, and LaTeX containers build with Podman.
+- `podman-compose -f compose.yaml up -d` brings up `migrate`, `web`, `worker`, and `latex`; web and worker report healthy.
+- Offline Tectonic compile succeeds with `--only-cached --untrusted` and one page.
+- CI workflow runs install, check, lint, unit, integration, and build.
+
+## Next
+
+- Phase 1: Better Auth + GitHub OAuth, owner allowlist, route guard, app shell.
+- Manual setup needed: GitHub OAuth app, production `.env`, VPS Postgres/Redis roles.
