@@ -1,1 +1,15 @@
 @import 'tailwindcss';
+
+@theme {
+	--font-sans:
+		ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+		'Noto Color Emoji';
+}
+
+html {
+	color-scheme: dark;
+}
+
+body {
+	@apply bg-neutral-950 text-neutral-100 antialiased;
+}
