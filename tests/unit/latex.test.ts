@@ -34,14 +34,14 @@ describe('latex service', () => {
 		expect(await response.json()).toMatchObject({ status: 'ok', service: 'latex' });
 	});
 
-	it('marks compile as not implemented during phase 0', async () => {
+	it('rejects a compile request without a source', async () => {
 		const server = createLatexServer();
 		const port = await listen(server);
 
 		const response = await fetch(`http://127.0.0.1:${port}/compile`, { method: 'POST' });
 
-		expect(response.status).toBe(501);
-		expect(await response.json()).toMatchObject({ error: 'compile_not_implemented' });
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ error: 'invalid_request' });
 	});
 
 	it('returns 404 for unknown routes', async () => {
