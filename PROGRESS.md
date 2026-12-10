@@ -37,7 +37,8 @@
 - Login page, authenticated app shell, sign-out flow, and public health check.
 - API tokens are hashed with SHA-256, scoped, revocable, and track last use.
 - Test-only email/password auth is gated to `NODE_ENV=test` plus `E2E=true` and never works in production.
-- Verified: 39 unit tests and 8 integration tests pass; build passes; unauthenticated `/` redirects, `/api/jobs` returns 401, `/api/auth/get-session` returns `null`, and `/login` renders.
+- Verified: 39 unit tests, 8 integration tests, and 2 Playwright smoke tests pass; build passes; unauthenticated `/` redirects, `/api/jobs` returns 401, `/api/auth/get-session` returns `null`, and `/login` renders.
+- All Phase 1 commits are GPG-signed with a verified key.
 
 ## Next
 
