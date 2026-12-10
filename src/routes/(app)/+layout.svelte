@@ -23,8 +23,13 @@
 				<a class="text-sm font-semibold tracking-tight" href={resolve('/(app)')}>Trakob</a>
 				<div class="hidden items-center gap-5 text-sm text-neutral-400 sm:flex">
 					<a class="transition-colors hover:text-neutral-100" href={resolve('/(app)')}>Dashboard</a>
+					<a class="transition-colors hover:text-neutral-100" href={resolve('/(app)/profile')}>
+						Profile
+					</a>
+					<a class="transition-colors hover:text-neutral-100" href={resolve('/(app)/work-log')}>
+						Work log
+					</a>
 					<span class="text-neutral-600">Jobs</span>
-					<span class="text-neutral-600">Work log</span>
 					<span class="text-neutral-600">Resume</span>
 				</div>
 			</div>
