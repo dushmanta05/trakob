@@ -70,11 +70,17 @@
 	},
 	"dependencies": {
 		"@better-auth/drizzle-adapter": "^1.7.30",
+		"@codemirror/language": "^6.13.1",
+		"@codemirror/legacy-modes": "^6.5.5",
+		"@codemirror/state": "^6.7.6",
+		"@codemirror/view": "^6.44.2",
 		"better-auth": "^1.7.30",
 		"bullmq": "^6.7.13",
+		"codemirror": "^6.0.2",
 		"dotenv": "^18.0.10",
 		"drizzle-orm": "^0.45.4",
 		"ioredis": "^6.1.1",
+		"pdfjs-dist": "^6.5.438",
 		"postgres": "^4.3.0",
 		"tsx": "^4.23.15",
 		"zod": "^4.6.7"
