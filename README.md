@@ -18,8 +18,11 @@ Single-user, self-hosted job tracker and AI resume tailor. SvelteKit 3 server ro
 cp .env.example .env
 pnpm install
 pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
+
+`pnpm db:seed` loads the resume appendix into an empty database: profile, 44 skills, 5 employments, and 15 Work Log entries. It only fills empty tables, so it will not overwrite edits.
 
 For host-side development against the disposable test services, set these in `.env`:
 
@@ -29,7 +32,10 @@ REDIS_URL=redis://127.0.0.1:56379
 BETTER_AUTH_URL=http://localhost:3000
 ```
 
-The app is at `http://localhost:3000`. Health is at `http://localhost:3000/api/health`.
+The app is at `http://localhost:3000`. Health is at `http://localhost:3000/api/health`. After signing in:
+
+- `/profile` — header, links, education, activities, and skill vocabulary
+- `/work-log` — employments, Work Log entries, tech tags, categories, and bullet variants
 
 ## GitHub OAuth
 

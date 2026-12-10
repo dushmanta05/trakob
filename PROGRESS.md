@@ -6,7 +6,7 @@
 | ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
 | 0 Foundation                       | Complete    | SvelteKit 3, env/db/redis/health, worker, latex health, Podman images, compose, CI, tests |
 | 1 Auth + shell                     | Complete    | Better Auth, GitHub OAuth, owner allowlist, route guard, API token helpers, app shell     |
-| 2 Profile / Work Log               | Not started | Profile, skills, employments, work entries, seed data                                     |
+| 2 Profile / Work Log               | Complete    | Profile, skills, employments, work entries, bullet variants, exact resume seed            |
 | 3 LaTeX loop                       | Not started | Renderer, compile service, editor, preview, versions                                      |
 | 4 Job tracker                      | Not started | Kanban, job detail, events, reminders, extension endpoint                                 |
 | 5 AI tailoring                     | Not started | JD parse, scoring, selection, rewrite validation, diff                                    |
@@ -40,7 +40,19 @@
 - Verified: 39 unit tests, 8 integration tests, and 2 Playwright smoke tests pass; build passes; unauthenticated `/` redirects, `/api/jobs` returns 401, `/api/auth/get-session` returns `null`, and `/login` renders.
 - All Phase 1 commits are GPG-signed with a verified key.
 
+## Phase 2 evidence
+
+- Added `profile`, `skills`, `employments`, `work_entries`, `work_entry_skills`, and `bullet_variants`.
+- Profile and Work Log pages support create, update, and delete flows with server-side Zod validation.
+- Skills support aliases, groups, primary flags, resume visibility, and sort order.
+- Work entries support employment links, categories, tech tags, include/pin flags, and bullet variants.
+- Seeded 1 profile, 44 skills, 5 employments, 15 work entries, and 34 entry-skill links from `docs/reference/current-resume.pdf`.
+- Seed is idempotent and does not overwrite user edits.
+- Verified: 53 unit tests, 23 integration tests, and 2 Playwright tests pass; `pnpm check`, `pnpm lint`, and `pnpm build` pass.
+- Authenticated SSR verified for `/profile` and `/work-log` with seeded content.
+- All Phase 2 commits are GPG-signed.
+
 ## Next
 
-- Phase 2: Profile, skills, employments, and Work Log CRUD with the resume seed.
+- Phase 3: LaTeX renderer, compile service, editor + PDF preview, versions.
 - Manual setup needed: GitHub OAuth app with `user:email`, production `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `OWNER_EMAIL`, VPS Postgres/Redis roles.
