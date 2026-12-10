@@ -2,7 +2,7 @@
 
 Start-here file for a fresh chat. Read `AGENTS.md` and `docs/PLAN.md`, then this file. Work one phase at a time, tests first, and commit frequently with GPG signatures.
 
-**Current state: Phase 0, 1, and 2 are complete. Phase 3 is next.**
+**Current state: Phases 0–3 are complete. Phase 4 is next.**
 
 ## Repo and stack
 
@@ -23,15 +23,15 @@ Start-here file for a fresh chat. Read `AGENTS.md` and `docs/PLAN.md`, then this
 | 0 Foundation                       | Complete |
 | 1 Auth + shell                     | Complete |
 | 2 Profile / Work Log               | Complete |
-| 3 LaTeX loop                       | **Next** |
-| 4 Job tracker                      | Pending  |
+| 3 LaTeX loop                       | Complete |
+| 4 Job tracker                      | **Next** |
 | 5 AI tailoring                     | Pending  |
 | 6 Daily suggestions                | Pending  |
 | 7 Contacts / email / cover letters | Pending  |
 | 8 Email sync / interview prep      | Pending  |
 | 9 Analytics / backups              | Pending  |
 
-There are **10 phases total** (0 through 9). Seven remain.
+There are **10 phases total** (0 through 9). Six remain.
 
 ## What Phase 2 delivered
 
@@ -44,15 +44,29 @@ There are **10 phases total** (0 through 9). Seven remain.
 - Seed is idempotent and fills only empty tables.
 - Profile education and activities are currently JSON textareas. They are validated, but a richer editor can come later.
 
+## What Phase 3 delivered
+
+- `src/lib/server/latex/escape.ts`: LaTeX escaper for special characters, typography, newlines, and URLs.
+- `src/lib/schemas/resume.ts`: Zod resume data model.
+- `src/lib/server/latex/render.ts`: Jake-style A4 renderer with header icons, grouped roles, skills, activities, and education.
+- `src/lib/server/latex/build.ts`: builds resume data from the profile, employments, work entries, and skills.
+- `services/latex/src/server.ts`: `POST /compile` with `tectonic --untrusted --only-cached`, timeouts, line-level log parsing, `pdfinfo` page counts, and structured errors.
+- `src/lib/server/latex/compile.ts`: web-side compile client with SHA-256 Redis cache, Zod validation, and one-page enforcement.
+- `src/routes/api/latex/compile/+server.ts`: authenticated compile endpoint for the editor.
+- `/resume`: CodeMirror LaTeX editor, PDF.js preview, debounced compile, inline errors, download, and version history.
+- `resume_templates` and `resume_versions` tables plus migration `0003`.
+- Offline Tectonic cache now pre-warms every font size, math-free layout macros, and verifies a second `--only-cached` compile during the image build.
+
 ## Current verification
 
 - `pnpm check` passes.
 - `pnpm lint` passes.
-- `pnpm test:unit`: 53 tests pass.
-- `pnpm test:integration`: 23 tests pass.
+- `pnpm test:unit`: 89 tests pass.
+- `pnpm test:integration`: 30 tests pass.
 - `pnpm test:e2e`: 2 Playwright tests pass.
 - `pnpm build` passes.
-- Authenticated SSR verified for `/profile` and `/work-log` with seeded content.
+- The seeded resume compiles offline in the LaTeX container to one A4 page.
+- Authenticated `/resume` and version save/load/delete verified against the test database.
 
 ## Local services and commands
 
@@ -99,42 +113,23 @@ Integration tests truncate the test database. Re-run `pnpm db:seed` afterwards i
 - Production uses `host.containers.internal` for host Postgres/Redis. Host-side dev uses `127.0.0.1`.
 - The current resume reference is `docs/reference/current-resume.pdf`.
 
-## Phase 3 scope
+## Phase 4 scope
 
-Phase 3 is the LaTeX compile loop:
+Phase 4 is the job tracker:
 
-1. LaTeX escaper for user text.
-2. Jake-style template matching `docs/reference/current-resume.pdf`.
-3. Structured resume data model and renderer.
-4. Tectonic compile service: source in, PDF or structured errors out.
-5. Page count enforcement (one page).
-6. Redis cache keyed by source hash.
-7. CodeMirror editor + PDF.js preview.
-8. Debounced compile and inline errors.
-9. Resume versions saved in Postgres.
+1. `jobs` and `job_events` tables plus migration.
+2. Kanban board with Saved, Applied, Interviewing, Offer, Rejected.
+3. Job detail page with notes, JD text, events, and resume version link.
+4. Paste-JD add flow with manual fields.
+5. Reminders and follow-up dates.
+6. Extension/API-token endpoint with CORS and minimum scopes.
 
-### Tests to write first
-
-- Escaper: `& % $ # _ { } ~ ^ \`, newlines, Unicode, empty input, LaTeX injection attempts.
-- Renderer snapshot for the seeded profile/work log.
-- Compile service timeout and log parsing.
-- Offline compile with `tectonic --untrusted --only-cached`.
-- One-page assertion for the generated resume.
-- Version create/list/load tests.
-
-### Acceptance criteria
-
-- Generated PDF matches the current one-page layout.
-- A compile works with networking disabled and the pre-warmed Tectonic cache.
-- Raw LaTeX edits compile and show line-level errors.
-- Version history can save and reload a tailored resume.
-
-## Suggested first actions in the next chat
+### Suggested first actions in the next chat
 
 1. `git status`, `pnpm check`, `pnpm test:all` to confirm the baseline.
-2. Read `docs/reference/current-resume.pdf`, `docs/PLAN.md` Sections 5, 7, 11, and 13.
-3. Inspect the existing Tectonic image at `services/latex/` and `compose.yaml`.
-4. Write the escaper tests first, then the renderer, then the compile service.
+2. Read `docs/PLAN.md` Sections 7, 8 (job tracker), 10, and 13.
+3. Write the failing tests for job status transitions, event creation, and token auth.
+4. Build the data layer before the board UI.
 5. Commit each verified sub-task with `git commit -S -m "type(scope): subject"`.
 
 ## Manual setup still needed
@@ -154,4 +149,6 @@ Phase 3 is the LaTeX compile loop:
 - `src/lib/server/db/schema.ts` — current database schema.
 - `src/lib/server/db/seed.ts` — resume seed data.
 - `src/lib/server/auth/` — auth configuration and guards.
-- `services/latex/` — Tectonic container and service stub.
+- `services/latex/` — Tectonic container and compile service.
+- `src/lib/server/latex/` — escaper, renderer, resume builder, compile client.
+- `src/routes/(app)/resume/` — resume studio and version history.

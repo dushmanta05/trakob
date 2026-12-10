@@ -9,7 +9,7 @@ Start-here for a new chat: `docs/HANDOVER.md`. Production checklist: `docs/PRODU
 | 0 Foundation                       | Complete    | SvelteKit 3, env/db/redis/health, worker, latex health, Podman images, compose, CI, tests |
 | 1 Auth + shell                     | Complete    | Better Auth, GitHub OAuth, owner allowlist, route guard, API token helpers, app shell     |
 | 2 Profile / Work Log               | Complete    | Profile, skills, employments, work entries, bullet variants, exact resume seed            |
-| 3 LaTeX loop                       | Not started | Renderer, compile service, editor, preview, versions                                      |
+| 3 LaTeX loop                       | Complete    | Renderer, compile service, editor, preview, versions                                      |
 | 4 Job tracker                      | Not started | Kanban, job detail, events, reminders, extension endpoint                                 |
 | 5 AI tailoring                     | Not started | JD parse, scoring, selection, rewrite validation, diff                                    |
 | 6 Daily suggestions                | Not started | Sources, dedupe, ranking, scheduler, dashboard                                            |
@@ -54,7 +54,21 @@ Start-here for a new chat: `docs/HANDOVER.md`. Production checklist: `docs/PRODU
 - Authenticated SSR verified for `/profile` and `/work-log` with seeded content.
 - All Phase 2 commits are GPG-signed.
 
+## Phase 3 evidence
+
+- Added `resume_templates` and `resume_versions` with migration `0003`.
+- Added a LaTeX escaper with tests for every special character, typography, newlines, Unicode, URLs, and injection attempts.
+- Added the structured resume schema and a Jake-style A4 renderer with snapshots.
+- Added a resume builder from profile, employments, work entries, and skills.
+- Implemented `POST /compile` in the LaTeX service with `--untrusted --only-cached`, a 30s timeout, line-level error parsing, and `pdfinfo` page counts.
+- Added the web compile client with SHA-256 Redis caching, Zod response validation, and one-page enforcement.
+- Added `/resume` with a CodeMirror editor, PDF.js preview, debounced compile, inline errors, download, and version history.
+- Verified the seeded resume compiles offline in the container to one A4 page.
+- Verified authenticated compile, save, reload, and delete against the test database.
+- Verified: 89 unit tests, 30 integration tests, and 2 Playwright tests pass; `pnpm check`, `pnpm lint`, and `pnpm build` pass.
+- All Phase 3 commits are GPG-signed.
+
 ## Next
 
-- Phase 3: LaTeX renderer, compile service, editor + PDF preview, versions.
+- Phase 4: job tracker tables, kanban, job detail, events, reminders, extension endpoint.
 - Manual setup needed: GitHub OAuth app with `user:email`, production `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `OWNER_EMAIL`, VPS Postgres/Redis roles.
