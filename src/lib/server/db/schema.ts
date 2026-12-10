@@ -1,5 +1,20 @@
 import { relations, sql } from 'drizzle-orm';
-import { boolean, index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+	boolean,
+	date,
+	doublePrecision,
+	index,
+	integer,
+	jsonb,
+	pgTable,
+	primaryKey,
+	text,
+	timestamp,
+	uniqueIndex,
+	uuid
+} from 'drizzle-orm/pg-core';
+
+import type { EducationItem, OtherActivity } from '../../schemas/profile.js';
 
 export const user = pgTable('user', {
 	id: text('id').primaryKey(),
@@ -118,7 +133,144 @@ export const apiTokens = pgTable('api_tokens', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 });
 
+export const profile = pgTable('profile', {
+	id: uuid('id').primaryKey().defaultRandom(),
+	fullName: text('full_name').notNull(),
+	phone: text('phone'),
+	email: text('email'),
+	githubUrl: text('github_url'),
+	linkedinUrl: text('linkedin_url'),
+	portfolioUrl: text('portfolio_url'),
+	location: text('location'),
+	education: jsonb('education')
+		.$type<EducationItem[]>()
+		.notNull()
+		.default(sql`'[]'::jsonb`),
+	otherActivities: jsonb('other_activities')
+		.$type<OtherActivity[]>()
+		.notNull()
+		.default(sql`'[]'::jsonb`),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+	updatedAt: timestamp('updated_at', { withTimezone: true })
+		.notNull()
+		.defaultNow()
+		.$onUpdate(() => new Date())
+});
+
+export const skills = pgTable(
+	'skills',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		name: text('name').notNull(),
+		groupName: text('group_name').notNull(),
+		aliases: text('aliases')
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
+		isPrimary: boolean('is_primary').notNull().default(false),
+		includeInResume: boolean('include_in_resume').notNull().default(true),
+		sortOrder: integer('sort_order').notNull().default(0),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp('updated_at', { withTimezone: true })
+			.notNull()
+			.defaultNow()
+			.$onUpdate(() => new Date())
+	},
+	(table) => [uniqueIndex('skills_name_lower_idx').on(sql`lower(${table.name})`)]
+);
+
+export const employments = pgTable('employments', {
+	id: uuid('id').primaryKey().defaultRandom(),
+	company: text('company').notNull(),
+	title: text('title').notNull(),
+	startDate: date('start_date', { mode: 'string' }).notNull(),
+	endDate: date('end_date', { mode: 'string' }),
+	location: text('location'),
+	sortOrder: integer('sort_order').notNull().default(0),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+	updatedAt: timestamp('updated_at', { withTimezone: true })
+		.notNull()
+		.defaultNow()
+		.$onUpdate(() => new Date())
+});
+
+export const workEntries = pgTable(
+	'work_entries',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		employmentId: uuid('employment_id')
+			.notNull()
+			.references(() => employments.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		description: text('description').notNull(),
+		impact: text('impact'),
+		originalBullet: text('original_bullet'),
+		categories: text('categories')
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
+		includeInResume: boolean('include_in_resume').notNull().default(true),
+		pinned: boolean('pinned').notNull().default(false),
+		sortOrder: integer('sort_order').notNull().default(0),
+		embedding: doublePrecision('embedding').array(),
+		embeddingModel: text('embedding_model'),
+		embeddedAt: timestamp('embedded_at', { withTimezone: true }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: timestamp('updated_at', { withTimezone: true })
+			.notNull()
+			.defaultNow()
+			.$onUpdate(() => new Date())
+	},
+	(table) => [
+		index('work_entries_include_idx').on(table.includeInResume),
+		index('work_entries_pinned_idx').on(table.pinned),
+		index('work_entries_employment_idx').on(table.employmentId)
+	]
+);
+
+export const workEntrySkills = pgTable(
+	'work_entry_skills',
+	{
+		workEntryId: uuid('work_entry_id')
+			.notNull()
+			.references(() => workEntries.id, { onDelete: 'cascade' }),
+		skillId: uuid('skill_id')
+			.notNull()
+			.references(() => skills.id, { onDelete: 'cascade' })
+	},
+	(table) => [
+		primaryKey({ columns: [table.workEntryId, table.skillId] }),
+		index('work_entry_skills_skill_idx').on(table.skillId)
+	]
+);
+
+export const bulletVariants = pgTable(
+	'bullet_variants',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		workEntryId: uuid('work_entry_id')
+			.notNull()
+			.references(() => workEntries.id, { onDelete: 'cascade' }),
+		label: text('label').notNull(),
+		text: text('text').notNull(),
+		approved: boolean('approved').notNull().default(false),
+		sortOrder: integer('sort_order').notNull().default(0),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => [index('bullet_variants_entry_idx').on(table.workEntryId)]
+);
+
 export type AppSetting = typeof appSettings.$inferSelect;
 export type NewAppSetting = typeof appSettings.$inferInsert;
 export type ApiToken = typeof apiTokens.$inferSelect;
 export type NewApiToken = typeof apiTokens.$inferInsert;
+export type Profile = typeof profile.$inferSelect;
+export type NewProfile = typeof profile.$inferInsert;
+export type Skill = typeof skills.$inferSelect;
+export type NewSkill = typeof skills.$inferInsert;
+export type Employment = typeof employments.$inferSelect;
+export type NewEmployment = typeof employments.$inferInsert;
+export type WorkEntry = typeof workEntries.$inferSelect;
+export type NewWorkEntry = typeof workEntries.$inferInsert;
+export type BulletVariant = typeof bulletVariants.$inferSelect;
+export type NewBulletVariant = typeof bulletVariants.$inferInsert;
