@@ -14,7 +14,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-	await getDb().execute(sql`truncate table app_settings restart identity cascade`);
+	await getDb().execute(
+		sql`truncate table "user", session, account, verification, api_tokens, app_settings restart identity cascade`
+	);
 });
 
 afterAll(async () => {
