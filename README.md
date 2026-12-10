@@ -21,7 +21,37 @@ pnpm db:migrate
 pnpm dev
 ```
 
+For host-side development against the disposable test services, set these in `.env`:
+
+```dotenv
+DATABASE_URL=postgres://trakob:trakob@127.0.0.1:55432/trakob_test
+REDIS_URL=redis://127.0.0.1:56379
+BETTER_AUTH_URL=http://localhost:3000
+```
+
 The app is at `http://localhost:3000`. Health is at `http://localhost:3000/api/health`.
+
+## GitHub OAuth
+
+Create a GitHub OAuth app at `https://github.com/settings/developers`.
+
+- Development callback: `http://localhost:3000/api/auth/callback/github`
+- Production callback: `https://your-domain/api/auth/callback/github`
+- Request the `user:email` scope. Better Auth requests it by default for GitHub.
+
+Set:
+
+```dotenv
+BETTER_AUTH_SECRET=<at-least-32-random-characters>
+BETTER_AUTH_URL=http://localhost:3000
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+OWNER_EMAIL=dushmanta0511@gmail.com
+```
+
+`BETTER_AUTH_URL` must exactly match the public origin. Better Auth mounts its routes only when the request origin matches this value, so a mismatch causes `/api/auth/*` to fall through to the SvelteKit 404 page.
+
+Only `OWNER_EMAIL` may create an account. Non-owner sign-ins are rejected by the database hook and redirected back to the login screen.
 
 The worker health endpoint runs separately:
 

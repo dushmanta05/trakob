@@ -5,7 +5,7 @@
 | Phase                              | Status      | Notes                                                                                     |
 | ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
 | 0 Foundation                       | Complete    | SvelteKit 3, env/db/redis/health, worker, latex health, Podman images, compose, CI, tests |
-| 1 Auth + shell                     | Not started | Better Auth, GitHub OAuth, owner allowlist, route guard                                   |
+| 1 Auth + shell                     | Complete    | Better Auth, GitHub OAuth, owner allowlist, route guard, API token helpers, app shell     |
 | 2 Profile / Work Log               | Not started | Profile, skills, employments, work entries, seed data                                     |
 | 3 LaTeX loop                       | Not started | Renderer, compile service, editor, preview, versions                                      |
 | 4 Job tracker                      | Not started | Kanban, job detail, events, reminders, extension endpoint                                 |
@@ -28,7 +28,18 @@
 - Offline Tectonic compile succeeds with `--only-cached --untrusted` and one page.
 - CI workflow runs install, check, lint, unit, integration, and build.
 
+## Phase 1 evidence
+
+- Better Auth 1.7 with the Drizzle adapter and GitHub provider.
+- Auth tables and `api_tokens` migration added.
+- Owner allowlist enforced on user creation and on every request.
+- `hooks.server.ts` guards pages and APIs: redirects unauthenticated pages, returns 401/403 for APIs.
+- Login page, authenticated app shell, sign-out flow, and public health check.
+- API tokens are hashed with SHA-256, scoped, revocable, and track last use.
+- Test-only email/password auth is gated to `NODE_ENV=test` plus `E2E=true` and never works in production.
+- Verified: 39 unit tests and 8 integration tests pass; build passes; unauthenticated `/` redirects, `/api/jobs` returns 401, `/api/auth/get-session` returns `null`, and `/login` renders.
+
 ## Next
 
-- Phase 1: Better Auth + GitHub OAuth, owner allowlist, route guard, app shell.
-- Manual setup needed: GitHub OAuth app, production `.env`, VPS Postgres/Redis roles.
+- Phase 2: Profile, skills, employments, and Work Log CRUD with the resume seed.
+- Manual setup needed: GitHub OAuth app with `user:email`, production `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `OWNER_EMAIL`, VPS Postgres/Redis roles.
