@@ -57,6 +57,22 @@ There are **10 phases total** (0 through 9). Six remain.
 - `resume_templates` and `resume_versions` tables plus migration `0003`.
 - Offline Tectonic cache now pre-warms every font size, math-free layout macros, and verifies a second `--only-cached` compile during the image build.
 
+### Phase 3 manual smoke test
+
+```bash
+podman build -t trakob-latex:local -f services/latex/Containerfile .
+podman run -d --name latex-test -p 18080:8080 --tmpfs /tmp:size=256m --read-only trakob-latex:local
+```
+
+Then run the web app with `LATEX_SERVICE_URL=http://127.0.0.1:18080`, open `/resume`, and confirm:
+
+- The generated PDF renders in the preview.
+- Editing the source recompiles after the debounce.
+- A broken command shows a line-level error.
+- Save version creates a row, the history link reloads it, and delete removes it.
+
+Stop the test container with `podman rm -f latex-test`.
+
 ## Current verification
 
 - `pnpm check` passes.
@@ -81,6 +97,8 @@ Start them:
 podman-compose -f compose.test.yaml up -d
 ```
 
+`podman-compose` was not on `PATH` in this session even though the containers were already running. Check `podman ps` first; if the command is unavailable, start the two services directly with `podman run` instead of the wrapper.
+
 Useful commands:
 
 ```bash
@@ -94,13 +112,14 @@ pnpm db:seed
 pnpm dev
 ```
 
-Integration tests truncate the test database. Re-run `pnpm db:seed` afterwards if you want seeded data for manual checks.
+Integration tests truncate the test database and leave it empty after the run. Re-run `pnpm db:seed` afterwards if you want seeded data for manual checks. The test database is currently empty after the last full `pnpm test:all`.
 
 ## Auth state
 
 - GitHub OAuth is implemented but not configured locally because the client ID/secret are empty.
 - Test-only email/password auth is enabled when `NODE_ENV=test` and `E2E=true`; it never works in production.
-- `BETTER_AUTH_URL` must exactly match the public origin. A mismatch makes Better Auth routes fall through to SvelteKit 404s.
+- `BETTER_AUTH_URL` and `ORIGIN` must exactly match the public origin. Adapter-node builds request URLs from `ORIGIN`; a mismatch with `BETTER_AUTH_URL` makes Better Auth routes fall through to SvelteKit 404s. Locally use `http://127.0.0.1:3100` for both.
+- Test auth needs `NODE_ENV=test` and `E2E=true`.
 - For a local API session during manual testing, create an auth instance with `buildAuthOptions(env, db)` and call `auth.api.signInEmail({ body, asResponse: true })`; use the returned `better-auth.session_token` cookie.
 
 ## Important gotchas
@@ -112,6 +131,7 @@ Integration tests truncate the test database. Re-run `pnpm db:seed` afterwards i
 - `.env.test` is committed and contains only test values.
 - Production uses `host.containers.internal` for host Postgres/Redis. Host-side dev uses `127.0.0.1`.
 - The current resume reference is `docs/reference/current-resume.pdf`.
+- After changing fonts or packages in the LaTeX template, update `services/latex/prewarm.tex` and rebuild the LaTeX image. The build verifies a second `--only-cached` compile; a successful first download is not enough.
 
 ## Phase 4 scope
 
@@ -124,9 +144,15 @@ Phase 4 is the job tracker:
 5. Reminders and follow-up dates.
 6. Extension/API-token endpoint with CORS and minimum scopes.
 
+Done when:
+
+- A job moves from Saved to Offer with a linked resume version.
+- Token auth, CORS, and 401 behavior are tested.
+- Status changes write `job_events` rows.
+
 ### Suggested first actions in the next chat
 
-1. `git status`, `pnpm check`, `pnpm test:all` to confirm the baseline.
+1. `git status`, `podman ps`, `pnpm check`, `pnpm test:all` to confirm the baseline. Re-seed the test database if needed.
 2. Read `docs/PLAN.md` Sections 7, 8 (job tracker), 10, and 13.
 3. Write the failing tests for job status transitions, event creation, and token auth.
 4. Build the data layer before the board UI.
