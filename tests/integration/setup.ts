@@ -15,7 +15,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
 	await getDb().execute(
-		sql`truncate table "user", session, account, verification, api_tokens, app_settings, bullet_variants, work_entry_skills, work_entries, employments, skills, profile restart identity cascade`
+		sql`truncate table "user", session, account, verification, api_tokens, app_settings, bullet_variants, work_entry_skills, work_entries, employments, skills, profile, resume_versions, resume_templates restart identity cascade`
 	);
 });
 

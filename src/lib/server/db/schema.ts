@@ -11,10 +11,12 @@ import {
 	text,
 	timestamp,
 	uniqueIndex,
-	uuid
+	uuid,
+	type AnyPgColumn
 } from 'drizzle-orm/pg-core';
 
 import type { EducationItem, OtherActivity } from '../../schemas/profile.js';
+import type { ResumeData } from '../../schemas/resume.js';
 
 export const user = pgTable('user', {
 	id: text('id').primaryKey(),
@@ -274,3 +276,49 @@ export type WorkEntry = typeof workEntries.$inferSelect;
 export type NewWorkEntry = typeof workEntries.$inferInsert;
 export type BulletVariant = typeof bulletVariants.$inferSelect;
 export type NewBulletVariant = typeof bulletVariants.$inferInsert;
+
+export const resumeTemplates = pgTable('resume_templates', {
+	id: uuid('id').primaryKey().defaultRandom(),
+	name: text('name').notNull(),
+	kind: text('kind').notNull().default('resume'),
+	latexSource: text('latex_source').notNull(),
+	isDefault: boolean('is_default').notNull().default(false),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+});
+
+export const resumeVersions = pgTable(
+	'resume_versions',
+	{
+		id: uuid('id').primaryKey().defaultRandom(),
+		name: text('name').notNull(),
+		templateId: uuid('template_id').references(() => resumeTemplates.id, {
+			onDelete: 'set null'
+		}),
+		data: jsonb('data').$type<ResumeData>().notNull(),
+		latexSource: text('latex_source').notNull(),
+		basedOnVersionId: uuid('based_on_version_id').references((): AnyPgColumn => resumeVersions.id, {
+			onDelete: 'set null'
+		}),
+		changeSummary: jsonb('change_summary').$type<unknown>(),
+		matchScore: integer('match_score'),
+		matchedKeywords: text('matched_keywords')
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
+		gaps: text('gaps')
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
+		pageCount: integer('page_count'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => [
+		index('resume_versions_created_idx').on(table.createdAt),
+		index('resume_versions_based_on_idx').on(table.basedOnVersionId)
+	]
+);
+
+export type ResumeTemplate = typeof resumeTemplates.$inferSelect;
+export type NewResumeTemplate = typeof resumeTemplates.$inferInsert;
+export type ResumeVersion = typeof resumeVersions.$inferSelect;
+export type NewResumeVersion = typeof resumeVersions.$inferInsert;
