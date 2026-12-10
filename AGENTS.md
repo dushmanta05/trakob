@@ -2,7 +2,7 @@
 
 ## Project summary
 
-Trakob is a single-user, self-hosted job tracker and AI resume tailor. Read `PLAN.md` first and treat it as the spec. If code and `PLAN.md` disagree, ask the owner or update both in the same change. `PROGRESS.md` records what is done, what is in progress, and what is next.
+Trakob is a single-user, self-hosted job tracker and AI resume tailor. Read `docs/PLAN.md` first and treat it as the spec. If code and the plan disagree, ask the owner or update both in the same change. `docs/PROGRESS.md` records what is done, and `docs/HANDOVER.md` is the start-here file for a new chat. `docs/PRODUCTION.md` is the production checklist.
 
 The backend is SvelteKit server code (`+server.ts`, `+page.server.ts`, form actions) plus a BullMQ worker. There is no separate Express/Nest/FastAPI server. Long or scheduled work belongs in the worker.
 
@@ -98,4 +98,4 @@ The backend is SvelteKit server code (`+server.ts`, `+page.server.ts`, form acti
 - Do not add a separate API server, Next.js, or extra databases.
 - Do not store plaintext credentials or tokens.
 - Do not expose Postgres, Redis, or the LaTeX service publicly.
-- Do not add features outside `PLAN.md` without asking.
+- Do not add features outside `docs/PLAN.md` without asking.

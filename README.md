@@ -2,7 +2,12 @@
 
 Single-user, self-hosted job tracker and AI resume tailor. SvelteKit 3 server routes are the API; a BullMQ worker handles scheduled and long-running work; a sandboxed Tectonic service compiles LaTeX resumes.
 
-`PLAN.md` is the specification. `AGENTS.md` records how changes are made. `PROGRESS.md` records the current phase.
+`docs/PLAN.md` is the specification. `AGENTS.md` records how changes are made.
+
+- [Plan](docs/PLAN.md)
+- [Progress](docs/PROGRESS.md)
+- [Handover for the next chat](docs/HANDOVER.md)
+- [Production checklist](docs/PRODUCTION.md)
 
 ## Requirements
 

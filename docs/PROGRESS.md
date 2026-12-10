@@ -1,5 +1,7 @@
 # Progress
 
+Start-here for a new chat: `docs/HANDOVER.md`. Production checklist: `docs/PRODUCTION.md`.
+
 ## Status
 
 | Phase                              | Status      | Notes                                                                                     |

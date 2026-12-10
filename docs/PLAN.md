@@ -2,7 +2,7 @@
 
 Project name: **Trakob** (track + job). Single-user app on a private VPS. It tracks jobs, tailors a LaTeX resume from a **Work Log** using AI, suggests jobs daily, writes cold emails and cover letters, prepares interview material, and keeps a small contacts CRM.
 
-`AGENTS.md` is the authoritative workflow for coding agents. `PROGRESS.md` records the current phase.
+`AGENTS.md` is the authoritative workflow for coding agents. `docs/PROGRESS.md` records the current phase. `docs/HANDOVER.md` is the start-here file for a new chat. `docs/PRODUCTION.md` is the production checklist.
 
 ---
 
@@ -105,8 +105,11 @@ Repo layout:
 /compose.test.yaml
 /.github/workflows/ci.yml
 /AGENTS.md
-/PROGRESS.md
-/PLAN.md
+/README.md
+/docs/PLAN.md
+/docs/PROGRESS.md
+/docs/HANDOVER.md
+/docs/PRODUCTION.md
 ```
 
 Shared server modules must not import `$app/*`; the worker and scripts reuse them.

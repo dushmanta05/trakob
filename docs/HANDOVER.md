@@ -1,0 +1,157 @@
+# Handover
+
+Start-here file for a fresh chat. Read `AGENTS.md` and `docs/PLAN.md`, then this file. Work one phase at a time, tests first, and commit frequently with GPG signatures.
+
+**Current state: Phase 0, 1, and 2 are complete. Phase 3 is next.**
+
+## Repo and stack
+
+- Path: `/home/dushmanta/Desktop/development/projects/trakob`
+- SvelteKit 3.5, Svelte 5.60, TypeScript 6, Vite 8, Tailwind 4, adapter-node.
+- Node 24 locally and in containers. Minimum supported by SvelteKit 3: 22.17.
+- Postgres 17 + Drizzle 0.45, Redis 7 + BullMQ 6.
+- Better Auth 1.7 + GitHub OAuth, owner allowlist.
+- Zod 4 validation, Vitest 5, Playwright.
+- Podman + `podman-compose` for local and server containers.
+- Import alias: `#lib`, not `$lib`. Config lives in `vite.config.ts`, not `svelte.config.js`.
+- Commits are GPG-signed with key `106F28C9FCDB1AF7`. Use `git commit -S`.
+
+## Phase status
+
+| Phase                              | Status   |
+| ---------------------------------- | -------- |
+| 0 Foundation                       | Complete |
+| 1 Auth + shell                     | Complete |
+| 2 Profile / Work Log               | Complete |
+| 3 LaTeX loop                       | **Next** |
+| 4 Job tracker                      | Pending  |
+| 5 AI tailoring                     | Pending  |
+| 6 Daily suggestions                | Pending  |
+| 7 Contacts / email / cover letters | Pending  |
+| 8 Email sync / interview prep      | Pending  |
+| 9 Analytics / backups              | Pending  |
+
+There are **10 phases total** (0 through 9). Seven remain.
+
+## What Phase 2 delivered
+
+- Tables: `profile`, `skills`, `employments`, `work_entries`, `work_entry_skills`, `bullet_variants`.
+- `/profile`: header facts, links, education, activities, skill groups, aliases, primary/resume visibility, sort order, CRUD.
+- `/work-log`: employments CRUD, work entries CRUD, tech tags, categories, include/pin flags, bullet variants add/approve/delete.
+- Dashboard counts and navigation links.
+- Seed command: `pnpm db:seed`.
+- Seed result: 1 profile, 44 skills, 5 employments, 15 Work Log entries, 34 entry-skill links.
+- Seed is idempotent and fills only empty tables.
+- Profile education and activities are currently JSON textareas. They are validated, but a richer editor can come later.
+
+## Current verification
+
+- `pnpm check` passes.
+- `pnpm lint` passes.
+- `pnpm test:unit`: 53 tests pass.
+- `pnpm test:integration`: 23 tests pass.
+- `pnpm test:e2e`: 2 Playwright tests pass.
+- `pnpm build` passes.
+- Authenticated SSR verified for `/profile` and `/work-log` with seeded content.
+
+## Local services and commands
+
+Test Postgres and Redis run on:
+
+- Postgres: `postgres://trakob:trakob@127.0.0.1:55432/trakob_test`
+- Redis: `redis://127.0.0.1:56379`
+
+Start them:
+
+```bash
+podman-compose -f compose.test.yaml up -d
+```
+
+Useful commands:
+
+```bash
+pnpm check
+pnpm lint
+pnpm test:all
+pnpm test:e2e
+pnpm build
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+Integration tests truncate the test database. Re-run `pnpm db:seed` afterwards if you want seeded data for manual checks.
+
+## Auth state
+
+- GitHub OAuth is implemented but not configured locally because the client ID/secret are empty.
+- Test-only email/password auth is enabled when `NODE_ENV=test` and `E2E=true`; it never works in production.
+- `BETTER_AUTH_URL` must exactly match the public origin. A mismatch makes Better Auth routes fall through to SvelteKit 404s.
+- For a local API session during manual testing, create an auth instance with `buildAuthOptions(env, db)` and call `auth.api.signInEmail({ body, asResponse: true })`; use the returned `better-auth.session_token` cookie.
+
+## Important gotchas
+
+- Use `podman-compose`, not the `podman compose` wrapper on this machine. The wrapper delegates to Docker Compose, sets `oom_score_adj=200`, and breaks rootless Podman health checks.
+- Do not use `$lib`; SvelteKit 3 uses `#lib`.
+- Do not import `$env/*`; use `src/lib/server/env.ts` (`process.env` + Zod).
+- Do not add unnecessary comments. See Rule 34 in `AGENTS.md`.
+- `.env.test` is committed and contains only test values.
+- Production uses `host.containers.internal` for host Postgres/Redis. Host-side dev uses `127.0.0.1`.
+- The current resume reference is `docs/reference/current-resume.pdf`.
+
+## Phase 3 scope
+
+Phase 3 is the LaTeX compile loop:
+
+1. LaTeX escaper for user text.
+2. Jake-style template matching `docs/reference/current-resume.pdf`.
+3. Structured resume data model and renderer.
+4. Tectonic compile service: source in, PDF or structured errors out.
+5. Page count enforcement (one page).
+6. Redis cache keyed by source hash.
+7. CodeMirror editor + PDF.js preview.
+8. Debounced compile and inline errors.
+9. Resume versions saved in Postgres.
+
+### Tests to write first
+
+- Escaper: `& % $ # _ { } ~ ^ \`, newlines, Unicode, empty input, LaTeX injection attempts.
+- Renderer snapshot for the seeded profile/work log.
+- Compile service timeout and log parsing.
+- Offline compile with `tectonic --untrusted --only-cached`.
+- One-page assertion for the generated resume.
+- Version create/list/load tests.
+
+### Acceptance criteria
+
+- Generated PDF matches the current one-page layout.
+- A compile works with networking disabled and the pre-warmed Tectonic cache.
+- Raw LaTeX edits compile and show line-level errors.
+- Version history can save and reload a tailored resume.
+
+## Suggested first actions in the next chat
+
+1. `git status`, `pnpm check`, `pnpm test:all` to confirm the baseline.
+2. Read `docs/reference/current-resume.pdf`, `docs/PLAN.md` Sections 5, 7, 11, and 13.
+3. Inspect the existing Tectonic image at `services/latex/` and `compose.yaml`.
+4. Write the escaper tests first, then the renderer, then the compile service.
+5. Commit each verified sub-task with `git commit -S -m "type(scope): subject"`.
+
+## Manual setup still needed
+
+- GitHub OAuth app with `user:email`.
+- Production `.env` with a real `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `OWNER_EMAIL`, GitHub credentials.
+- Production Postgres database/role and Redis ACL user.
+- AI and embedding keys are not needed until Phases 5–6.
+- Email credentials are not needed until Phases 7–8.
+
+## Where to look
+
+- `AGENTS.md` — workflow, Git rules, zero-comments rule.
+- `docs/PLAN.md` — full spec.
+- `docs/PROGRESS.md` — phase status and evidence.
+- `docs/PRODUCTION.md` — deployment checklist.
+- `src/lib/server/db/schema.ts` — current database schema.
+- `src/lib/server/db/seed.ts` — resume seed data.
+- `src/lib/server/auth/` — auth configuration and guards.
+- `services/latex/` — Tectonic container and service stub.
