@@ -29,8 +29,10 @@
 					<a class="transition-colors hover:text-neutral-100" href={resolve('/(app)/work-log')}>
 						Work log
 					</a>
+					<a class="transition-colors hover:text-neutral-100" href={resolve('/(app)/resume')}>
+						Resume
+					</a>
 					<span class="text-neutral-600">Jobs</span>
-					<span class="text-neutral-600">Resume</span>
 				</div>
 			</div>
 
