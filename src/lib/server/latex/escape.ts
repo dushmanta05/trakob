@@ -18,7 +18,7 @@ const unicodeEscapes: Record<string, string> = {
 	'\u2019': "'",
 	'\u201c': '``',
 	'\u201d': "''",
-	'\u2026': '\\ldots{}',
+	'\u2026': '...',
 	'\u00a0': '~',
 	'\u200b': '',
 	'\u200c': '',

@@ -46,7 +46,7 @@ describe('escapeLatex', () => {
 		expect(escapeLatex('75–80%')).toBe('75--80\\%');
 		expect(escapeLatex('a — b')).toBe('a --- b');
 		expect(escapeLatex('“quoted” and ‘single’')).toBe("``quoted'' and `single'");
-		expect(escapeLatex('wait…')).toBe('wait\\ldots{}');
+		expect(escapeLatex('wait…')).toBe('wait...');
 		expect(escapeLatex('a\u00a0b')).toBe('a~b');
 	});
 

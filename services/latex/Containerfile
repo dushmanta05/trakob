@@ -17,8 +17,8 @@ RUN useradd --system --create-home --uid 10001 tectonic
 COPY services/latex/prewarm.tex /home/tectonic/prewarm.tex
 
 RUN chown tectonic:tectonic /home/tectonic/prewarm.tex \
-	&& su -s /bin/sh tectonic -c "cd /home/tectonic && tectonic prewarm.tex" \
-	&& rm -f /home/tectonic/prewarm.tex /home/tectonic/prewarm.pdf /home/tectonic/prewarm.log
+	&& su -s /bin/sh tectonic -c "cd /home/tectonic && tectonic prewarm.tex && tectonic --only-cached prewarm.tex" \
+	&& rm -f /home/tectonic/prewarm.tex /home/tectonic/prewarm.pdf /home/tectonic/prewarm.log /home/tectonic/prewarm.aux
 
 FROM node:24-bookworm-slim AS runtime
 

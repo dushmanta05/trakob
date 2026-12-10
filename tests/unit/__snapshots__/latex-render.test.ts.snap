@@ -1,0 +1,83 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderResume > renders the seeded resume to a matching document 1`] = `
+"\\documentclass[a4paper,11pt]{article}
+
+\\usepackage[margin=0.5in]{geometry}
+\\usepackage{titlesec}
+\\usepackage{enumitem}
+\\usepackage[hidelinks]{hyperref}
+\\usepackage{xcolor}
+\\usepackage{fontawesome5}
+\\usepackage[T1]{fontenc}
+\\usepackage{lmodern}
+
+\\pagestyle{empty}
+\\raggedbottom
+\\raggedright
+\\setlength{\\tabcolsep}{0in}
+\\setlength{\\parindent}{0pt}
+
+\\titleformat{\\section}{\\large\\bfseries}{}{0em}{}[\\vspace{2pt}\\hrule\\vspace{6pt}]
+\\titlespacing*{\\section}{0pt}{10pt}{2pt}
+
+\\newcommand{\\resumeCompany}[2]{%
+  \\vspace{3pt}%
+  \\noindent\\textbf{#1}\\hfill\\textit{#2}\\par\\vspace{-2pt}%
+}
+
+\\newcommand{\\resumeRole}[2]{%
+  \\noindent\\textit{#1}\\hfill\\textit{#2}\\par\\vspace{-2pt}%
+}
+
+\\newcommand{\\resumeItemListStart}{%
+  \\begin{itemize}[leftmargin=0.2in,itemsep=0pt,parsep=0pt,topsep=1pt,partopsep=0pt,label=\\textbullet]%
+}
+
+\\newcommand{\\resumeItemListEnd}{\\end{itemize}\\vspace{-2pt}}
+
+\\newcommand{\\resumeItem}[1]{\\item\\small{#1}}
+
+\\newcommand{\\resumeEducation}[4]{%
+  \\noindent\\textbf{#1}\\hfill\\textit{#2}\\par
+  \\noindent\\textit{#3}\\hfill\\textit{#4}\\par\\vspace{2pt}%
+}
+
+\\begin{document}
+
+\\begin{center}
+  {\\Huge\\bfseries Dushmanta Behera}\\\\[3pt]
+  {\\small \\faPhone*~(+91) 9556515251 \\ \\textbar{}\\ \\faEnvelope~\\href{mailto:dushmanta0511@gmail.com}{dushmanta0511@gmail.com} \\ \\textbar{}\\ \\faGithub~\\href{https://github.com/dushmanta05}{GitHub} \\ \\textbar{}\\ \\faLinkedin~\\href{https://www.linkedin.com/in/dushmanta-behera}{LinkedIn} \\ \\textbar{}\\ \\faGlobe~\\href{https://dushmanta.dev}{Portfolio}}
+\\end{center}
+\\vspace{-4pt}
+\\section{WORK EXPERIENCE}
+\\resumeCompany{HyScaler}{Aug 2025 -- Present}
+\\resumeRole{SDE-1}{}
+\\resumeItemListStart
+\\resumeItem{Developed a RAG microservice using Postgres + pgvector, achieving 75--80\\% improvement in context-aware responses.}
+\\resumeItem{Designed an aggregated cache layer using Redis HSET/ZSET data structures, cutting cache lookup time by 40\\%.}
+\\resumeItemListEnd
+\\resumeRole{Junior Software Developer}{Aug 2024 -- July 2025}
+\\resumeItemListStart
+\\resumeItem{Improved query performance using MongoDB aggregation pipelines.}
+\\resumeItemListEnd
+\\resumeCompany{Infophy}{Sept 2023 -- Jan 2024}
+\\resumeRole{Frontend Developer Intern}{}
+\\resumeItemListStart
+\\resumeItem{Designed responsive landing and product pages.}
+\\resumeItemListEnd
+\\section{TECHNICAL SKILLS}
+\\begin{itemize}[leftmargin=0.2in,itemsep=0pt,parsep=0pt,topsep=1pt,partopsep=0pt,label=\\textbullet]
+\\item \\small{\\textbf{Languages:} Python, TypeScript, HTML/CSS}
+\\item \\small{\\textbf{Databases:} PostgreSQL, pgvector}
+\\end{itemize}
+\\section{OTHER ACTIVITIES}
+\\begin{itemize}[leftmargin=0.2in,itemsep=0pt,parsep=0pt,topsep=1pt,partopsep=0pt,label=\\textbullet]
+\\item \\small{\\textbf{Open Source Contributions:} Contributed to repositories like Brave, LangChain, and Stanford NLP. -- \\href{https://dushmanta.dev/oss-contributions}{dushmanta.dev/oss-contributions}}
+\\end{itemize}
+\\section{EDUCATION}
+\\resumeEducation{VSSUT, Burla}{2015 -- 2019}{Bachelor of Technology in Electrical Engineering}{Burla, Odisha}
+
+\\end{document}
+"
+`;
